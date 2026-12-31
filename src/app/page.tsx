@@ -42,14 +42,18 @@ function CelebrationCanvas() {
 }
 
 function Countdown(){
-  const [now,setNow]=useState(0);const celebrated=useRef(false);
-  useEffect(()=>{setNow(Date.now());const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[]);
+  const [now,setNow]=useState(0);const [kolkataTime,setKolkataTime]=useState("--:--:--");const celebrated=useRef(false);
+  useEffect(()=>{
+    const update=()=>{const current=new Date();setNow(current.getTime());setKolkataTime(new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(current));};
+    update();const id=setInterval(update,1000);return()=>clearInterval(id);
+  },[]);
   const arrived=now>=target;
   useEffect(()=>{if(arrived&&!celebrated.current){celebrated.current=true;dispatchEvent(new Event("new-year-moment"));}},[arrived]);
   const left=Math.max(0,target-now),values=arrived?[0,0,0,0]:[Math.floor(left/86400000),Math.floor(left/3600000)%24,Math.floor(left/60000)%60,Math.floor(left/1000)%60];
-  return <div className={"countdown-dock "+(arrived?"arrived":"")} role="timer" aria-label={arrived?"Welcome to 2027":"Countdown to midnight"}>
+  return <div className={"countdown-dock "+(arrived?"arrived":"")} role="timer" aria-label={arrived?"Welcome to 2027":"Countdown to midnight in Kolkata, India, Indian Standard Time"}>
+    <div className="countdown-caption"><span className="caption-orbit"/><span>{arrived?"THE NEW YEAR HAS ARRIVED":"COUNTDOWN TO KOLKATA MIDNIGHT"}</span></div>
     <div className="countdown-units">{values.map((v,i)=><div className={"time-tile tile-"+i} key={i}><span className="time-number" key={v}>{String(v).padStart(2,"0")}</span><span className="time-label">{["DAYS","HOURS","MINUTES","SECONDS"][i]}</span></div>)}</div>
-    <div className="timezone"><i/> {arrived?"A NEW CHAPTER BEGINS":"KOLKATA · INDIA · IST"}</div>
+    <div className="timezone"><span className="timezone-place"><i/>KOLKATA, INDIA</span><span className="timezone-divider">·</span><span className="timezone-zone">IST · UTC+05:30</span><span className="kolkata-clock" aria-label={"Current Kolkata time "+kolkataTime}>{kolkataTime}</span></div>
   </div>;
 }
 
