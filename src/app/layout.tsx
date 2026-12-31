@@ -9,7 +9,21 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Happy New Year 2027 — Arpan",
     description: "Wishing you a year filled with wonder, courage and beautiful beginnings.",
-    type: "website"
+    type: "website",
+    images: [
+      {
+        url: "https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/uhnmp054q8mevwxwzetd",
+        alt: "Happy New Year 2027"
+      }
+    ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Happy New Year 2027 — Arpan",
+    description: "Wishing you a year filled with wonder, courage and beautiful beginnings.",
+    images: [
+      "https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/uhnmp054q8mevwxwzetd"
+    ]
   }
 };
 
