@@ -31,8 +31,9 @@ function Fireworks() {
       ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
       ctx.globalCompositeOperation="lighter";
       if(frame-lastLaunch>52){launch();lastLaunch=frame;}
-      rockets = rockets.filter(r=>r.y>r.ty);
-      for(const r of rockets){r.y-=r.speed; r.x+=(r.tx-r.x)*.018; ctx.beginPath();ctx.moveTo(r.x,r.y+15);ctx.lineTo(r.x,r.y);ctx.strokeStyle=`hsla(${r.hue},100%,75%,.8)`;ctx.lineWidth=1.5;ctx.stroke();if(r.y<=r.ty+5)burst(r.tx,r.ty,r.hue);}
+      const activeRockets = [] as typeof rockets;
+      for(const r of rockets){r.y-=r.speed; r.x+=(r.tx-r.x)*.018; ctx.beginPath();ctx.moveTo(r.x,r.y+15);ctx.lineTo(r.x,r.y);ctx.strokeStyle=`hsla(${r.hue},100%,75%,.8)`;ctx.lineWidth=1.5;ctx.stroke();if(r.y<=r.ty+5)burst(r.tx,r.ty,r.hue);else activeRockets.push(r);}
+      rockets = activeRockets;
       particles=particles.filter(p=>p.life>0);
       for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.987;p.vy*=.987;p.life--;const alpha=Math.max(0,p.life/p.max);ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=`hsla(${p.hue},100%,${65+alpha*20}%,${alpha})`;ctx.shadowBlur=12;ctx.shadowColor=`hsla(${p.hue},100%,65%,.8)`;ctx.fill();}
       ctx.shadowBlur=0;ctx.globalCompositeOperation="source-over";
