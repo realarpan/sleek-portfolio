@@ -1,45 +1,18 @@
-import UmamiAnalytics from '@/components/analytics/UmamiAnalytics';
-import ChatBubble from '@/components/common/ChatBubble';
-import Footer from '@/components/common/Footer';
-import Navbar from '@/components/common/Navbar';
-import OnekoCat from '@/components/common/OnekoCat';
-import { Quote } from '@/components/common/Quote';
-import { ThemeProvider } from '@/components/common/ThemeProviders';
-import { generateMetadata as getMetadata } from '@/config/Meta';
-import ReactLenis from 'lenis/react';
-import { ViewTransitions } from 'next-view-transitions';
+import type { Metadata } from "next";
+import "./globals.css";
 
-import './globals.css';
+export const metadata: Metadata = {
+  title: "Happy New Year 2027 — Arpan",
+  description: "A little light, a little wonder, and a whole new year. Happy New Year 2027 from Arpan.",
+  applicationName: "A New Beginning",
+  themeColor: "#070910",
+  openGraph: {
+    title: "Happy New Year 2027 — Arpan",
+    description: "Wishing you a year filled with wonder, courage and beautiful beginnings.",
+    type: "website"
+  }
+};
 
-export const metadata = getMetadata('/');
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <ViewTransitions>
-      <html lang="en" suppressHydrationWarning>
-        <body className={`font-hanken-grotesk antialiased`}>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <ReactLenis root>
-              <Navbar />
-              {children}
-              <OnekoCat />
-              <Quote />
-              <Footer />
-              <ChatBubble />
-              <UmamiAnalytics />
-            </ReactLenis>
-          </ThemeProvider>
-        </body>
-      </html>
-    </ViewTransitions>
-  );
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en"><body>{children}</body></html>;
 }
