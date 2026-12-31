@@ -16,8 +16,8 @@ function CelebrationCanvas() {
     let dust:Particle[]=[],rockets:Rocket[]=[],sparks:Particle[]=[];
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const resize=()=>{const dpr=Math.min(devicePixelRatio||1,1);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(!dust.length)for(let i=0;i<38;i++)dust.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.08,vy:-(.09+Math.random()*.24),life:1,max:1,size:.45+Math.random()*1.35,hue:36+Math.random()*12});};
-    const burst=(x:number,y:number,hue=43,count=64)=>{const room=Math.max(0,240-sparks.length);for(let i=0;i<Math.min(count,room);i++){const a=Math.random()*Math.PI*2,s=.7+Math.random()*3.8;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:36+Math.random()*38,max:76,size:.65+Math.random()*1.25,hue:hue+(Math.random()-.5)*18});}};
-    const launch=(x=innerWidth*(.12+Math.random()*.76),y=innerHeight*(.12+Math.random()*.42))=>{if(rockets.length<5)rockets.push({x:x+(Math.random()-.5)*70,y:innerHeight+6,tx:x,ty:y,speed:3.5+Math.random()*1.8,hue:38+Math.random()*13});};
+    const burst=(x:number,y:number,hue=43,count=64)=>{const room=Math.max(0,320-sparks.length);for(let i=0;i<Math.min(count,room);i++){const a=Math.random()*Math.PI*2,s=.7+Math.random()*3.8;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:36+Math.random()*38,max:76,size:.65+Math.random()*1.25,hue:hue+(Math.random()-.5)*18});}};
+    const launch=(x=innerWidth*(.12+Math.random()*.76),y=innerHeight*(.12+Math.random()*.42))=>{if(rockets.length<5)rockets.push({x:x+(Math.random()-.5)*70,y:innerHeight+6,tx:x,ty:y,speed:3.5+Math.random()*1.8,hue:[42,195,215,285,345][Math.floor(Math.random()*5)]});};
     const sparkler=()=>{const x=innerWidth*(.3+Math.random()*.4),y=innerHeight*(.24+Math.random()*.34);burst(x,y,43,105);launch(x,y);flash=1;};
     const newYear=()=>{finale=true;flash=1;for(let i=0;i<6;i++)window.setTimeout(()=>{if(!disposed){const x=innerWidth*(.1+i*.16),y=innerHeight*(.12+Math.random()*.32);launch(x,y);burst(x,y,42+i*2,90);}},i*220);};
     const pointer=(e:PointerEvent)=>{pointerX=e.clientX/innerWidth-.5;pointerY=e.clientY/innerHeight-.5;};
@@ -25,7 +25,7 @@ function CelebrationCanvas() {
     const draw=(t:number)=>{raf=requestAnimationFrame(draw);if(document.hidden||t-last<42)return;last=t;frame++;ctx.clearRect(0,0,innerWidth,innerHeight);
       for(const p of dust){p.x+=p.vx+pointerX*.07;p.y+=p.vy+pointerY*.025;if(p.y<-8){p.y=innerHeight+8;p.x=Math.random()*innerWidth;}if(p.x<-5)p.x=innerWidth+5;if(p.x>innerWidth+5)p.x=-5;const alpha=.18+.2*(.5+.5*Math.sin(frame*.025+p.x));ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle="rgba(242,216,174,"+alpha+")";ctx.fill();}
       if(!reduced){
-        if(finale&&frame%28===0)launch();else if(!finale&&frame-launchAt>260){launch();launchAt=frame;}
+        if(finale&&frame%22===0)launch();else if(!finale&&frame-launchAt>112){launch();if(frame%224<42)launch(innerWidth*(.18+Math.random()*.64),innerHeight*(.16+Math.random()*.28));launchAt=frame;}
         ctx.globalCompositeOperation="lighter";
         const moving:Rocket[]=[];for(const r of rockets){r.y-=r.speed;r.x+=(r.tx-r.x)*.025;if(r.y<=r.ty){burst(r.tx,r.ty,r.hue,finale?86:48);flash=Math.max(flash,.18);}else{moving.push(r);ctx.beginPath();ctx.moveTo(r.x,r.y+12);ctx.lineTo(r.x,r.y);ctx.strokeStyle="hsla("+r.hue+",90%,82%,.72)";ctx.lineWidth=1.2;ctx.stroke();}}rockets=moving;
         let write=0;for(let i=0;i<sparks.length;i++){const p=sparks[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.vx*=.985;p.vy*=.985;p.life--;if(p.life<=0)continue;const a=p.life/p.max;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle="hsla("+p.hue+",95%,"+(70+a*18)+"%,"+a+")";ctx.fill();sparks[write++]=p;}sparks.length=write;
@@ -34,7 +34,7 @@ function CelebrationCanvas() {
       if(flash>.015){ctx.fillStyle="rgba(255,224,177,"+(flash*.035)+")";ctx.fillRect(0,0,innerWidth,innerHeight);flash*=.82;}else flash=0;
     };
     resize();addEventListener("resize",resize);addEventListener("pointermove",pointer,{passive:true});addEventListener("light-sparkler",sparkler);addEventListener("new-year-moment",newYear);addEventListener("background-burst",backgroundBurst);
-    if(!reduced){launch(innerWidth*.22,innerHeight*.24);launch(innerWidth*.78,innerHeight*.2);}
+    if(!reduced){launch(innerWidth*.22,innerHeight*.24);launch(innerWidth*.78,innerHeight*.2);launch(innerWidth*.5,innerHeight*.14);}
     raf=requestAnimationFrame(draw);
     return()=>{disposed=true;cancelAnimationFrame(raf);removeEventListener("resize",resize);removeEventListener("pointermove",pointer);removeEventListener("light-sparkler",sparkler);removeEventListener("new-year-moment",newYear);removeEventListener("background-burst",backgroundBurst);};
   },[]);
@@ -79,9 +79,9 @@ export default function Home(){
           <div className="share-actions"><a className="whatsapp-share" href={"https://wa.me/?text="+encodeURIComponent(wish+" — Arpan")} target="_blank" rel="noopener noreferrer" onMouseMove={magnetic} onMouseLeave={e=>{e.currentTarget.style.setProperty("--mag-x","0px");e.currentTarget.style.setProperty("--mag-y","0px");}} aria-label="Share directly on WhatsApp" title="Share directly on WhatsApp"><WhatsAppIcon/><span>Share wish</span></a><button className="native-share" type="button" onClick={shareLink} aria-label="Share or copy page link" title="Share or copy link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div>
         </div>
         <div className="tweet-divider"/><span className="quote-mark">“</span><p className="tweet-message">{wish}</p>
-        <div className="tweet-bottom"><span>✧</span><span>WISHING YOU A BEAUTIFUL 2027</span><span>✧</span></div>
+        
       </article>
-      <button className="sparkler-button" type="button" onClick={light}><span className="sparkler-icon">✦</span> LIGHT A SPARKLER <span className="button-arrow">↗</span></button>
+      <button className="sparkler-button" type="button" onClick={light}><span className="sparkler-icon">✧</span> MAKE A WISH</button>
       <div className="lit-counter" aria-live="polite">{lit>0?lit+" WISH"+(lit===1?"":"ES")+" LIT":""}</div>
     </section>
     <div className={"toast "+(toast?"toast-visible":"")} role="status">{toast}</div>
