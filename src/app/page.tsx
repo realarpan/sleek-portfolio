@@ -21,6 +21,7 @@ function CelebrationCanvas() {
     const sparkler=()=>{const x=innerWidth*(.3+Math.random()*.4),y=innerHeight*(.24+Math.random()*.34);burst(x,y,43,150);launch(x,y);flash=1;};
     const newYear=()=>{finale=true;flash=1;for(let i=0;i<7;i++)window.setTimeout(()=>{const x=innerWidth*(.08+i*.14),y=innerHeight*(.12+Math.random()*.32);launch(x,y);burst(x,y,42+i*2,125);},i*180);};
     const pointer=(e:PointerEvent)=>{pointerX=e.clientX/innerWidth-.5;pointerY=e.clientY/innerHeight-.5;};
+    const backgroundBurst=(event:Event)=>{const point=(event as CustomEvent<{x:number;y:number}>).detail;if(point){burst(point.x,point.y,44,48);flash=.55;}};
     const draw=(t:number)=>{raf=requestAnimationFrame(draw);if(document.hidden||t-last<30)return;last=t;frame++;ctx.clearRect(0,0,innerWidth,innerHeight);
       for(const p of dust){p.x+=p.vx+pointerX*.11;p.y+=p.vy+pointerY*.035;if(p.y<-12){p.y=innerHeight+12;p.x=Math.random()*innerWidth;}if(p.x<-10)p.x=innerWidth+10;if(p.x>innerWidth+10)p.x=-10;const a=.12+.18*(.5+.5*Math.sin(frame*.018+p.x));ctx.beginPath();ctx.arc(p.x,p.y,p.bokeh?p.size*3:p.size,0,Math.PI*2);if(p.bokeh){ctx.fillStyle="rgba(224,190,135,"+(a*.16)+")";ctx.shadowBlur=18;ctx.shadowColor="rgba(231,197,143,.35)";}else{ctx.fillStyle="rgba(239,211,166,"+a+")";ctx.shadowBlur=5;ctx.shadowColor="rgba(239,211,166,.3)";}ctx.fill();ctx.shadowBlur=0;}
       if(!reduced){if(finale&&frame%19===0)launch();else if(!finale&&frame-launchAt>125){launch();launchAt=frame;}
@@ -29,8 +30,8 @@ function CelebrationCanvas() {
       }
       if(flash>0){ctx.fillStyle="rgba(255,224,177,"+(flash*.045)+")";ctx.fillRect(0,0,innerWidth,innerHeight);flash*=.84;if(flash<.015)flash=0;}
     };
-    resize();addEventListener("resize",resize);addEventListener("pointermove",pointer,{passive:true});addEventListener("light-sparkler",sparkler);addEventListener("new-year-moment",newYear);if(!reduced){launch(innerWidth*.22,innerHeight*.24);launch(innerWidth*.78,innerHeight*.2);}raf=requestAnimationFrame(draw);
-    return()=>{cancelAnimationFrame(raf);removeEventListener("resize",resize);removeEventListener("pointermove",pointer);removeEventListener("light-sparkler",sparkler);removeEventListener("new-year-moment",newYear);};
+    resize();addEventListener("resize",resize);addEventListener("pointermove",pointer,{passive:true});addEventListener("light-sparkler",sparkler);addEventListener("new-year-moment",newYear);addEventListener("background-burst",backgroundBurst);if(!reduced){launch(innerWidth*.22,innerHeight*.24);launch(innerWidth*.78,innerHeight*.2);}raf=requestAnimationFrame(draw);
+    return()=>{cancelAnimationFrame(raf);removeEventListener("resize",resize);removeEventListener("pointermove",pointer);removeEventListener("light-sparkler",sparkler);removeEventListener("new-year-moment",newYear);removeEventListener("background-burst",backgroundBurst);};
   },[]);
   return <canvas ref={ref} className="atmosphere-canvas" aria-hidden="true"/>;
 }
@@ -50,7 +51,7 @@ function Countdown(){
 function WhatsAppIcon(){return <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2.5A13.3 13.3 0 0 0 4.6 22.7L2.8 29l6.5-1.7A13.3 13.3 0 1 0 16 2.5Z"/><path fill="#102019" d="M11.2 8.8c-.4-.8-.8-.8-1.2-.8h-1c-.4 0-.9.2-1.3.7-.5.5-1.7 1.6-1.7 4s1.8 4.7 2.1 5.1c.2.3 3.4 5.5 8.5 7.5 4.2 1.7 5.1 1.3 6 .9.9-.3 2.9-1.2 3.3-2.4.4-1.2.4-2.2.3-2.4-.1-.2-.5-.3-1-.6-.5-.2-2.9-1.4-3.4-1.6-.4-.1-.8-.2-1.1.3-.4.5-1.3 1.6-1.6 1.9-.3.4-.6.4-1.1.1-.5-.2-2.1-.8-4-2.5-1.5-1.3-2.5-2.9-2.8-3.4-.3-.5 0-.8.2-1 .2-.2.5-.6.8-.9.2-.3.3-.5.5-.9.2-.3.1-.6 0-.9-.1-.2-1-2.6-1.4-3.6Z"/></svg>}
 
 export default function Home(){
-  const [toast,setToast]=useState("");const [lit,setLit]=useState(0);const toastTimer=useRef<ReturnType<typeof setTimeout>|null>(null);const card=useRef<HTMLElement>(null);const share=useRef<HTMLAnchorElement>(null);
+  const [toast,setToast]=useState("");const [lit,setLit]=useState(0);const toastTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const showToast=useCallback((message:string)=>{setToast(message);if(toastTimer.current)clearTimeout(toastTimer.current);toastTimer.current=setTimeout(()=>setToast(""),2600);},[]);
   useEffect(()=>()=>{if(toastTimer.current)clearTimeout(toastTimer.current);},[]);
   const light=()=>{dispatchEvent(new Event("light-sparkler"));setLit(n=>n+1);showToast("A wish for 2027 has been lit ✨");};
@@ -66,10 +67,10 @@ export default function Home(){
       <div className="year-heading"><span className="heading-line"/><span className="heading-label">A NEW BEGINNING</span><span className="heading-line"/></div>
       <h1><span className="headline-mask"><span className="headline-words">HAPPY NEW YEAR</span></span><span className="year-mask"><em>2027</em></span></h1>
       <Countdown/>
-      <article ref={card} className="wish-card" aria-label="New Year wish from Arpan" onMouseMove={tilt} onMouseLeave={resetTilt}>
+      <article className="wish-card" aria-label="New Year wish from Arpan" onMouseMove={tilt} onMouseLeave={resetTilt}>
         <div className="card-specular"/>
         <div className="tweet-top"><div className="avatar-wrap"><img src="https://github.com/realarpan.png" alt="Arpan's profile picture"/></div><div className="identity"><div className="name-line"><strong>Arpan</strong><span className="verified" aria-label="Verified">✦</span><span className="handle">· @realarpan</span></div><span className="post-label">A NEW YEAR NOTE</span></div>
-          <a ref={share} className="whatsapp-share" href="https://wa.me/" onMouseMove={magnetic} onMouseLeave={e=>{e.currentTarget.style.setProperty("--mag-x","0px");e.currentTarget.style.setProperty("--mag-y","0px");}} onClick={shareWish} aria-label="Share wish" title="Share wish"><WhatsAppIcon/><span>Share wish</span><b>↗</b></a>
+          <a className="whatsapp-share" href="https://wa.me/" onMouseMove={magnetic} onMouseLeave={e=>{e.currentTarget.style.setProperty("--mag-x","0px");e.currentTarget.style.setProperty("--mag-y","0px");}} onClick={shareWish} aria-label="Share wish" title="Share wish"><WhatsAppIcon/><span>Share wish</span><b>↗</b></a>
         </div>
         <div className="tweet-divider"/><span className="quote-mark">“</span><p className="tweet-message">{wish}</p>
         <div className="tweet-bottom"><span>✧</span><span>WISHING YOU A BEAUTIFUL 2027</span><span>✧</span></div>
