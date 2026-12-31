@@ -12,34 +12,34 @@ function Fireworks() {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    let width = 0, height = 0, frame = 0, lastLaunch = 0;
+    let frame = 0, lastLaunch = 0, lastFrameTime = 0;
     let particles: Particle[] = [];
     let rockets: {x:number;y:number;tx:number;ty:number;hue:number;speed:number}[] = [];
     let raf = 0;
-    const resize = () => { width = canvas.width = window.innerWidth * Math.min(devicePixelRatio || 1, 2); height = canvas.height = window.innerHeight * Math.min(devicePixelRatio || 1, 2); canvas.style.width = window.innerWidth+"px"; canvas.style.height = window.innerHeight+"px"; ctx.setTransform(Math.min(devicePixelRatio || 1,2),0,0,Math.min(devicePixelRatio || 1,2),0,0); };
+    const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, 1.25); canvas.width = Math.round(window.innerWidth * dpr); canvas.height = Math.round(window.innerHeight * dpr); canvas.style.width = window.innerWidth+"px"; canvas.style.height = window.innerHeight+"px"; ctx.setTransform(dpr,0,0,dpr,0,0); };
     const launch = (x?:number,y?:number) => {
       const w = window.innerWidth, h = window.innerHeight;
       const tx = x ?? w*(.12+Math.random()*.76), ty = y ?? h*(.12+Math.random()*.48);
       rockets.push({x:tx+(Math.random()-.5)*130,y:h+8,tx,ty,hue:Math.random()<.5?Math.random()*45+35:Math.random()*65+185,speed:5+Math.random()*2});
     };
     const burst = (x:number,y:number,hue:number) => {
-      const count = 62 + Math.floor(Math.random()*34);
+      const count = 34 + Math.floor(Math.random()*18);
       for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=1.1+Math.random()*4.4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:55+Math.random()*35,max:90,hue:hue+(Math.random()-.5)*22,size:1+Math.random()*1.8});}
     };
     const draw = () => {
       frame++;
       ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
       ctx.globalCompositeOperation="lighter";
-      if(frame-lastLaunch>52){launch();lastLaunch=frame;}
+      if(frame-lastLaunch>82){launch();lastLaunch=frame;}
       const activeRockets = [] as typeof rockets;
       for(const r of rockets){r.y-=r.speed; r.x+=(r.tx-r.x)*.018; ctx.beginPath();ctx.moveTo(r.x,r.y+15);ctx.lineTo(r.x,r.y);ctx.strokeStyle=`hsla(${r.hue},100%,75%,.8)`;ctx.lineWidth=1.5;ctx.stroke();if(r.y<=r.ty+5)burst(r.tx,r.ty,r.hue);else activeRockets.push(r);}
       rockets = activeRockets;
       particles=particles.filter(p=>p.life>0);
-      for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.987;p.vy*=.987;p.life--;const alpha=Math.max(0,p.life/p.max);ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=`hsla(${p.hue},100%,${65+alpha*20}%,${alpha})`;ctx.shadowBlur=12;ctx.shadowColor=`hsla(${p.hue},100%,65%,.8)`;ctx.fill();}
+      for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.987;p.vy*=.987;p.life--;const alpha=Math.max(0,p.life/p.max);ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=`hsla(${p.hue},100%,${65+alpha*20}%,${alpha})`;ctx.shadowBlur=0;ctx.fill();}
       ctx.shadowBlur=0;ctx.globalCompositeOperation="source-over";
-      raf=requestAnimationFrame(draw);
+      
     };
-    resize(); window.addEventListener("resize",resize); launch(window.innerWidth*.28,window.innerHeight*.27);launch(window.innerWidth*.73,window.innerHeight*.2); draw();
+    resize(); window.addEventListener("resize",resize); launch(window.innerWidth*.28,window.innerHeight*.27);launch(window.innerWidth*.73,window.innerHeight*.2); raf = requestAnimationFrame(draw);
     const onClick=(e:MouseEvent)=>{launch(e.clientX,e.clientY);};
     window.addEventListener("pointerdown",onClick);
     return()=>{cancelAnimationFrame(raf);window.removeEventListener("resize",resize);window.removeEventListener("pointerdown",onClick);};
