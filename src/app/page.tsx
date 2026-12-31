@@ -81,7 +81,7 @@ export default function Home(){
         <div className="tweet-divider"/><span className="quote-mark">“</span><p className="tweet-message">{wish}</p>
         
       </article>
-      <button className="sparkler-button" type="button" onClick={light}><span className="sparkler-icon">✧</span> MAKE A WISH</button>
+      <button className="sparkler-button" type="button" onClick={light}><svg className="sparkler-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8 14.6 9.4 22.2 12l-7.6 2.6L12 22.2l-2.6-7.6L1.8 12l7.6-2.6L12 1.8Z" fill="currentColor"/><path d="m19.2 2 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" fill="currentColor" opacity=".65"/></svg><span>MAKE A WISH</span></button>
       <div className="lit-counter" aria-live="polite">{lit>0?lit+" WISH"+(lit===1?"":"ES")+" LIT":""}</div>
     </section>
     <div className={"toast "+(toast?"toast-visible":"")} role="status">{toast}</div>
