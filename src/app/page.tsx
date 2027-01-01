@@ -13,7 +13,6 @@ function ArrowIcon(){return <svg viewBox="0 0 20 20" aria-hidden="true"><path d=
 export default function Home(){
   const [clock,setClock]=useState("--:--:--");
   const [date,setDate]=useState("THURSDAY · JANUARY 01");
-  const [pulse,setPulse]=useState(0);
   const [copied,setCopied]=useState(false);
   useEffect(()=>{
     const update=()=>{const now=new Date();setClock(new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now));setDate(new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",weekday:"long",month:"long",day:"2-digit"}).format(now).toUpperCase().replace(","," ·"));};
@@ -33,7 +32,7 @@ export default function Home(){
     resize();addEventListener("resize",resize);addEventListener("newyear-burst",onBurst);raf=requestAnimationFrame(draw);
     return()=>{cancelAnimationFrame(raf);removeEventListener("resize",resize);removeEventListener("newyear-burst",onBurst);};
   },[]);
-  const celebrate=()=>{setPulse(v=>v+1);window.dispatchEvent(new CustomEvent("newyear-burst",{detail:{x:innerWidth*(.2+Math.random()*.6),y:innerHeight*(.18+Math.random()*.35)}}));};
+  const celebrate=()=>{window.dispatchEvent(new CustomEvent("newyear-burst",{detail:{x:innerWidth*(.2+Math.random()*.6),y:innerHeight*(.18+Math.random()*.35)}}));};
   const copyLink=async()=>{try{await navigator.clipboard.writeText(shareUrl);setCopied(true);window.setTimeout(()=>setCopied(false),2200);}catch{window.location.href="https://wa.me/?text="+encodeURIComponent("A little wish for your 2027 ✨ "+shareUrl);}};
   return <main className="experience">
     <div className="ambient ambient-one"/><div className="ambient ambient-two"/><div className="ambient ambient-three"/><div className="grain"/>
