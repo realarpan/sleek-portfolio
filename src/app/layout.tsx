@@ -4,20 +4,20 @@ import "./globals.css";
 const previewImage = "https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/uhnmp054q8mevwxwzetd";
 
 export const metadata: Metadata = {
-  title: "A New Chapter — 2027 | Arpan",
-  description: "A fresh chapter. A little more courage. A thousand small reasons to feel alive. Here's to everything waiting to find you in 2027.",
-  applicationName: "A New Chapter",
-  themeColor: "#090d1c",
+  title: "Here's to 2027 — A New Year Wish from Arpan",
+  description: "One little wish. A whole lot of hope. A personal New Year message from Arpan.",
+  applicationName: "Arpan · New Year 2027",
+  themeColor: "#090b10",
   openGraph: {
-    title: "A New Chapter — 2027 | Arpan",
-    description: "A little optimism goes a long way. Here's to the next chapter.",
+    title: "Here's to 2027 — A New Year Wish from Arpan",
+    description: "One little wish. A whole lot of hope.",
     type: "website",
-    images: [{ url: previewImage, alt: "A New Chapter — Happy New Year 2027" }]
+    images: [{ url: previewImage, alt: "A personal New Year wish for 2027" }]
   },
   twitter: {
     card: "summary_large_image",
-    title: "A New Chapter — 2027 | Arpan",
-    description: "A little optimism goes a long way. Here's to the next chapter.",
+    title: "Here's to 2027 — A New Year Wish from Arpan",
+    description: "One little wish. A whole lot of hope.",
     images: [previewImage]
   }
 };
