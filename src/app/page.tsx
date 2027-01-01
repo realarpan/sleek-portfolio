@@ -12,7 +12,7 @@ function ArrowIcon(){return <svg viewBox="0 0 20 20" aria-hidden="true"><path d=
 
 export default function Home(){
   const [clock,setClock]=useState("--:--:--");
-  const [date,setDate]=useState("THURSDAY · JANUARY 01");
+  const [date,setDate]=useState("FRIDAY · JANUARY 01");
   const [copied,setCopied]=useState(false);
   useEffect(()=>{
     const update=()=>{const now=new Date();setClock(new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now));setDate(new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",weekday:"long",month:"long",day:"2-digit"}).format(now).toUpperCase().replace(","," ·"));};
